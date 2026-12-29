@@ -50,57 +50,23 @@ public class LagrangeInterpolation {
         return new ControlPoint(calculateX(t), calculateY(t));
     }
 
-    private double calculateBasisSecondDerivative(double t, int i) {
+    private double SecondDerivative(double t, int i) {
+        double value = 1.0;
+        double first = 0.0;
         double second = 0.0;
 
-        for (int k = 0; k < points.size(); k++) {
-            if (k == i) {
-                continue;
-            }
+        for (int j = 0; j < points.size(); j++) {
+            if (j != i) {
+                double factor = (t - j) / (i - j);
+                double slope = 1.0 / (i - j);
 
-            double value = 1.0 / (i - k);
-            double first = 0.0;
-
-            for (int j = 0; j < points.size(); j++) {
-                if (j == i || j == k) {
-                    continue;
-                }
-
-                double factor = (t - j) / (double) (i - j);
-
-                second = second * factor + 2.0 * first / (i - k);
-                first = first * factor + value;
-                value *= factor;
-            }
-
-            second += 0.0;
-        }
-
-        double result = 0.0;
-
-        for (int k = 0; k < points.size(); k++) {
-            if (k == i) {
-                continue;
-            }
-
-            for (int l = 0; l < points.size(); l++) {
-                if (l == i || l == k) {
-                    continue;
-                }
-
-                double term = 1.0 / ((i - k) * (double) (i - l));
-
-                for (int j = 0; j < points.size(); j++) {
-                    if (j != i && j != k && j != l) {
-                        term *= (t - j) / (double) (i - j);
-                    }
-                }
-
-                result += term;
+                //формулы диф
+                second = second * factor + 2 * first * slope;
+                first = first * factor + value * slope;
+                value = value * factor;
             }
         }
-
-        return result;
+        return second;
     }
 
     public double secondDerivativeLength(double t) {
@@ -108,7 +74,7 @@ public class LagrangeInterpolation {
         double y = 0.0;
 
         for (int i = 0; i < points.size(); i++) {
-            double basis = calculateBasisSecondDerivative(t, i);
+            double basis = SecondDerivative(t, i);
 
             x += points.get(i).getX() * basis;
             y += points.get(i).getY() * basis;
